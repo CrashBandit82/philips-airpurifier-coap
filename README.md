@@ -1,3 +1,5 @@
+> **Fork note (CrashBandit82):** this fork is kongo09/philips-airpurifier-coap v0.37 plus fixes for the AC3420/AC3421 (PureProtect Water 3400): preset and speed read back from `D0310C` only (upstream PRs #424 and this fork), Auto+ switch (`D03180`), wick filter sensor (upstream PR #411), no false humidifier action, and an unload that no longer fails in aiocoap shutdown. Values were measured on an AC3420/10 (firmware 0.2.3). Please use upstream for everything else.
+
 [![HACS Default][hacs_shield]][hacs]
 [![GitHub Latest Release][releases_shield]][latest_release]
 [![Community Forum][community_forum_shield]][community_forum]

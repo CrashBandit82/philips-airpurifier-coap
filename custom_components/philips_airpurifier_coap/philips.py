@@ -1251,6 +1251,43 @@ class PhilipsAC3259(PhilipsGenericFan):
 class PhilipsAC3420(PhilipsNew2GenericFan):
     """AC3420."""
 
+    @property
+    def preset_mode(self) -> str | None:
+        """Return the selected preset mode.
+
+        NEW2_MODE_C is also the humidifier's function value, so the device changes it on its
+        own while humidifying and the full pattern never matches (preset_mode stays None).
+        The preset is read from power and NEW2_MODE_B only, which are unique per preset.
+        """
+        for preset_mode, status_pattern in self._available_preset_modes.items():
+            for k, v in status_pattern.items():
+                if k == PhilipsApi.NEW2_MODE_C:
+                    continue
+                if self.REPLACE_PRESET is not None and k == self.REPLACE_PRESET[0]:
+                    k = self.REPLACE_PRESET[1]
+                if self._device_status.get(k) != v:
+                    break
+            else:
+                return preset_mode
+        return None
+
+    @property
+    def percentage(self) -> int | None:
+        """Return the speed percentage.
+
+        Same as preset_mode: NEW2_MODE_C reports the speed the fan is running at, so the
+        manual speed is read from power and NEW2_MODE_B only (1-5 on the AC3420).
+        """
+        for speed, status_pattern in self._available_speeds.items():
+            for k, v in status_pattern.items():
+                if k == PhilipsApi.NEW2_MODE_C:
+                    continue
+                if self._device_status.get(k) != v:
+                    break
+            else:
+                return ordered_list_item_to_percentage(self._speeds, speed)
+        return None
+
     AVAILABLE_PRESET_MODES: ClassVar = {
         PresetMode.AUTO: {
             PhilipsApi.NEW2_POWER: 1,
@@ -1304,7 +1341,11 @@ class PhilipsAC3420(PhilipsNew2GenericFan):
     # the prefilter data is present but doesn't change for this device, so let's take it out
     UNAVAILABLE_FILTERS: ClassVar = [PhilipsApi.FILTER_NANOPROTECT_PREFILTER]
 
-    AVAILABLE_SWITCHES: ClassVar = [PhilipsApi.NEW2_CHILD_LOCK, PhilipsApi.NEW2_BEEP]
+    AVAILABLE_SWITCHES: ClassVar = [
+        PhilipsApi.NEW2_CHILD_LOCK,
+        PhilipsApi.NEW2_BEEP,
+        PhilipsApi.NEW2_AUTO_PLUS_AI,
+    ]
     AVAILABLE_LIGHTS: ClassVar = [PhilipsApi.NEW2_DISPLAY_BACKLIGHT3]
     AVAILABLE_SELECTS: ClassVar = [
         PhilipsApi.NEW2_GAS_PREFERRED_INDEX,

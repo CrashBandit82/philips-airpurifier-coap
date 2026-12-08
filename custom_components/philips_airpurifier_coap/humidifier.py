@@ -16,7 +16,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import Entity
 
 from .config_entry_data import ConfigEntryData
-from .const import DOMAIN, HUMIDIFIER_TYPES, FanAttributes, FanFunction
+from .const import DOMAIN, HUMIDIFIER_TYPES, FanAttributes, FanFunction, PhilipsApi
 from .philips import PhilipsGenericControlBase, model_to_class
 
 _LOGGER = logging.getLogger(__name__)
@@ -112,8 +112,13 @@ class PhilipsHumidifier(PhilipsGenericControlBase, HumidifierEntity):
             self._attr_available_modes = list(self._available_preset_modes.keys())
 
     @property
-    def action(self) -> str:
+    def action(self) -> str | None:
         """Return the current action."""
+        # on the AC3420/AC3421 NEW2_MODE_C is the speed the fan runs at, not a humidifier
+        # function, so it cannot tell whether the device is humidifying: report no action
+        if self._function_key == PhilipsApi.NEW2_MODE_C and self._model.startswith(("AC3420", "AC3421")):
+            return None
+
         function_status = self._device_status.get(self._function_key)
 
         if function_status == self._description[FanAttributes.HUMIDIFYING]:

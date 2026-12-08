@@ -58,7 +58,12 @@ class Coordinator:
             self._timer_disconnected.cancel()
 
         if self.client is not None:
-            await self.client.shutdown()
+            try:
+                await self.client.shutdown()
+            except Exception as ex:
+                # aiocoap can raise InvalidStateError while cancelling a pending observation;
+                # the context is closed anyway, so it must not make the unload fail
+                _LOGGER.debug("Ignoring error during client shutdown: %s", ex)
 
     async def reconnect(self):
         """Reconnect to the API connection."""
